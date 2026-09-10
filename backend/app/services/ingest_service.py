@@ -1469,7 +1469,15 @@ def ingest_video(
         fps,
         frame_skip,
     )
-
+        # ── Auto-tune frame_skip to always process ~12-15 frames ───────────────
+    MAX_PROCESSED_FRAMES = 15
+    if total_frames > 0:
+        frame_skip = max(1, total_frames // MAX_PROCESSED_FRAMES)
+        logger.info(
+            "[Ingest] Auto-adjusted frame_skip to %d for target ~%d frames",
+            frame_skip,
+            MAX_PROCESSED_FRAMES,
+        )
     # ------------------------------------------------------------------------
     # TRACKING + OCR EVIDENCE
     # ------------------------------------------------------------------------
@@ -1537,7 +1545,9 @@ def ingest_video(
                 )
 
                 frames_processed += 1
-
+                if frames_processed >= MAX_PROCESSED_FRAMES:
+                    logger.info("[Ingest] Reached max sample cap (%d frames) — completing.", MAX_PROCESSED_FRAMES)
+                    break
                 for (
                     track_id,
                     vehicle,
